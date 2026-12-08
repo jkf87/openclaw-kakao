@@ -5,6 +5,8 @@ set -euo pipefail
 INSTALL_DIR="${HOME}/.local/bin"
 BIN_PATH="${INSTALL_DIR}/kmsg"
 DOWNLOAD_URL="https://github.com/channprj/kmsg/releases/latest/download/kmsg-macos-universal"
+FORK_REPO="https://github.com/jkf87/kmsg.git"   # send-file(파일 첨부) 포함 포크
+SRC_DIR="${HOME}/.local/src/kmsg"
 
 echo "=== kmsg installer ==="
 
@@ -23,10 +25,24 @@ if command -v kmsg &>/dev/null; then
   [[ "${answer}" =~ ^[yY]$ ]] || { echo "Aborted."; exit 0; }
 fi
 
-# Download
 mkdir -p "${INSTALL_DIR}"
-echo "Downloading kmsg..."
-curl -fL "${DOWNLOAD_URL}" -o "${BIN_PATH}"
+if command -v swift &>/dev/null; then
+  # Build the fork from source (includes send-file)
+  echo "Building kmsg (with send-file) from ${FORK_REPO} ..."
+  if [[ -d "${SRC_DIR}/.git" ]]; then
+    git -C "${SRC_DIR}" pull --ff-only
+  else
+    mkdir -p "$(dirname "${SRC_DIR}")"
+    git clone "${FORK_REPO}" "${SRC_DIR}"
+  fi
+  (cd "${SRC_DIR}" && swift build -c release)
+  cp "${SRC_DIR}/.build/release/kmsg" "${BIN_PATH}"
+else
+  # No Swift toolchain: upstream binary (no send-file)
+  echo "swift not found. Downloading upstream kmsg binary (send-file NOT included)."
+  echo "Install Xcode Command Line Tools (xcode-select --install) and re-run to get send-file."
+  curl -fL "${DOWNLOAD_URL}" -o "${BIN_PATH}"
+fi
 chmod +x "${BIN_PATH}"
 
 # PATH check

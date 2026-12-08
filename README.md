@@ -8,11 +8,15 @@ macOS 카카오톡(KakaoTalk) 메시지 자동화를 위한 Claude Code 스킬.
 
 ### 1. kmsg CLI 설치
 
+파일 첨부(`send-file`)가 들어간 포크 [jkf87/kmsg](https://github.com/jkf87/kmsg)를 소스에서 빌드한다(Xcode Command Line Tools 필요).
+
 ```bash
-mkdir -p ~/.local/bin && \
-curl -fL https://github.com/channprj/kmsg/releases/latest/download/kmsg-macos-universal \
--o ~/.local/bin/kmsg && chmod +x ~/.local/bin/kmsg
+git clone https://github.com/jkf87/kmsg.git ~/.local/src/kmsg && \
+cd ~/.local/src/kmsg && swift build -c release && \
+mkdir -p ~/.local/bin && cp .build/release/kmsg ~/.local/bin/kmsg
 ```
+
+또는 `bash kmsg/scripts/install.sh`(swift가 없으면 send-file이 없는 원본 바이너리를 받는다).
 
 ### 2. 스킬 설치
 
@@ -45,6 +49,8 @@ kmsg/
 | 메시지 읽기 | `kmsg read "채팅방" --limit 20 --json` |
 | 메시지 보내기 | `kmsg send "채팅방" "메시지"` |
 | 전송 테스트 | `kmsg send "채팅방" "메시지" --dry-run` |
+| 파일 보내기 | `kmsg send-file "채팅방" 파일... --use-open-window` |
+| 파일 전송 확인(읽기 전용) | `kmsg send-file "채팅방" 파일 --dry-run` |
 
 ## 요구 사항
 

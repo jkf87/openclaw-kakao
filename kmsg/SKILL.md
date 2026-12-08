@@ -38,6 +38,8 @@ kmsg chats                               # 채팅 목록
 kmsg read "채팅방" --limit 20 --json      # 메시지 읽기 (JSON)
 kmsg send "채팅방" "메시지"                # 메시지 전송
 kmsg send "채팅방" "메시지" --dry-run      # 전송 테스트 (실제 발송 안 함)
+kmsg send-file "채팅방" 파일... --use-open-window   # 파일 첨부 전송 (jkf87/kmsg 포크)
+kmsg send-file "채팅방" 파일... --dry-run  # 읽기 전용 확인 (클릭·키 입력 없음)
 ```
 
 Windows/CUA:
@@ -105,6 +107,34 @@ kmsg send "홍길동" "테스트" --dry-run
 # 윈도우 유지하며 전송
 kmsg send "홍길동" "메시지" --keep-window
 ```
+
+### 2-1. 파일 보내기 (send-file)
+
+**CRITICAL: 사용자에게 반드시 전송 확인(방 이름 + 파일 목록)을 받은 후 실행.**
+`send-file`은 [jkf87/kmsg](https://github.com/jkf87/kmsg) 포크에만 있다. `kmsg send-file --help`로 먼저 확인한다.
+
+```bash
+# 1) 읽기 전용 확인: 방 이름 후보만 출력 (클릭·키 입력 없음)
+kmsg send-file "홍길동" /abs/report.xlsx --dry-run
+
+# 2) 권장: 대상 채팅창을 먼저 열어 두고, 열린 창만 사용 (검색 안 함)
+kmsg send-file "홍길동" /abs/report.xlsx /abs/report.hwpx --use-open-window
+
+# 파일 뒤에 글 보내기 / chat_id로 고르기
+kmsg send-file "홍길동" /abs/report.pdf --use-open-window --message "자료 보냅니다"
+kmsg send-file --chat-id "<chat_id>" /abs/report.pdf
+```
+
+동작과 안전 관문:
+1. 붙여넣기 전과 전송 단추를 누르기 직전에 앞 창의 제목(AXTitle)을 읽는다. 요청한 방 이름과 정확히 같을 때만 진행한다. 다르면 "요청한 방 / 실제 열린 방"을 출력하고 실패한다.
+2. 방 열기가 확인되지 않으면 Enter·Down+Enter 대체 동작을 쓰지 않고 실패한다.
+3. 카톡 확인 시트 안의 "전송" 또는 "N개 전송" 단추만 누른다. N이 파일 수와 다르면 누르지 않는다.
+4. 단추는 한 번만 누른다. 시트가 닫히면 성공이다. 실패해도 자동 재시도하지 않는다. 다시 보내기 전에 채팅방을 열어 중복 여부를 확인한다.
+
+주의:
+- 이름 검색은 그 사람이 속한 단체방을 먼저 찾을 수 있다. 다른 방이 열리는 사고를 막으려면 `--use-open-window`를 쓴다.
+- 시험은 "나와의 채팅"에서 한다. 나와의 채팅은 친구 탭 맨 위 내 프로필을 두 번 눌러 연다. 창 제목은 내 이름이다.
+- 셸에 손쉬운 사용 권한이 없으면(`kmsg status` ✗) 권한이 있는 터미널 앱에서 실행한다.
 
 ### 3. 디버깅
 
